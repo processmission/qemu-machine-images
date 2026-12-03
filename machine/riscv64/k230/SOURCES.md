@@ -5,7 +5,7 @@
 | [Official K230 Linux SDK](https://github.com/kendryte/k230_linux_sdk) | `fc6cc2151d54cb307be47f81815023f7ffb0eae6` |
 | Buildroot | SDK-selected `2025.02.1`, verified by `tools/download/buildroot.hash` |
 | [Linux Xuantie kernel](https://github.com/ruyisdk/linux-xuantie-kernel) | Linux `6.6.36`, SDK-selected commit `7d4e1f444f461dbe3833bd99a4640e7b6c2cd529` |
-| U-Boot | SDK overlay applied to upstream `2022.10` |
+| U-Boot | SDK overlay applied to upstream `2022.10`, commit `4debc57a3da6c3f4d3f89a637e99206f4cea0a96` |
 | OpenSBI | SDK overlay applied to upstream `1.4` |
 | Toolchain | SDK-selected Xuantie GCC `14.1.1`, Linux `6.6.0` headers, V3.0.2 dated `20250410` |
 | Container | Ubuntu 22.04, `sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956` |
@@ -20,7 +20,8 @@ avoid fetching the full kernel repository history. The source archive is
 checked by `buildroot-external/patches/linux/linux.hash`. Buildroot retains
 its normal source hash and external-toolchain compatibility checks. The
 external tree also supplies source hashes for the SDK's OpenSBI and U-Boot
-versions, which differ from Buildroot's default package versions.
+versions, which differ from Buildroot's default package versions. U-Boot
+uses the GitHub source archive of the pinned commit.
 
 ## QEMU profile
 
