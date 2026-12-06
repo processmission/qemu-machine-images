@@ -1,0 +1,86 @@
+Subject: [PATCH] sbi: guard SpacemiT K1 platform-specific code
+
+The SpacemiT OpenSBI fork places K1-specific CSR writes and cache
+maintenance in common SBI paths. Keep those operations enabled for the
+K1X and K1PRO platforms, while allowing the generic QEMU platform to build
+without executing hardware-specific operations that QEMU does not model.
+
+Also guard the optional PSCI header for non-ARM builds and provide the
+cache-line size expected by the vendor scratch code when the generic
+configuration does not define one.
+
+---
+ lib/sbi/sbi_hart.c    | 2 ++
+ lib/sbi/sbi_hsm.c     | 6 ++++++
+ lib/sbi/sbi_scratch.c | 5 +++++
+ 3 files changed, 13 insertions(+)
+
+diff --git a/lib/sbi/sbi_hart.c b/lib/sbi/sbi_hart.c
+index a75a7f2..550eb15 100644
+--- a/lib/sbi/sbi_hart.c
++++ b/lib/sbi/sbi_hart.c
+@@ -818,6 +818,7 @@ sbi_hart_switch_mode(unsigned long arg0, unsigned long arg1,
+ 		}
+ 	}
+ 
++#if defined(CONFIG_PLATFORM_SPACEMIT_K1X) || defined(CONFIG_PLATFORM_SPACEMIT_K1PRO)
+ 	csr_write(CSR_TCMCFG, 1);
+ 	/*
+ 	 * update 0xfb9 csr:
+@@ -826,6 +827,7 @@ sbi_hart_switch_mode(unsigned long arg0, unsigned long arg1,
+ 	 * bit23 for disable vector load/store dual-issue
+ 	 */
+ 	csr_set(CSR_FEATURECTL, (1<<7)|(1<<9)|(1<<23));
++#endif
+ 
+ 	register unsigned long a0 asm("a0") = arg0;
+ 	register unsigned long a1 asm("a1") = arg1;
+diff --git a/lib/sbi/sbi_hsm.c b/lib/sbi/sbi_hsm.c
+index 81f1627..50421bb 100644
+--- a/lib/sbi/sbi_hsm.c
++++ b/lib/sbi/sbi_hsm.c
+@@ -25,8 +25,12 @@
+ #include <sbi/sbi_system.h>
+ #include <sbi/sbi_timer.h>
+ #include <sbi/sbi_console.h>
++#if defined(CONFIG_PLATFORM_SPACEMIT_K1X) || defined(CONFIG_PLATFORM_SPACEMIT_K1PRO)
+ #include <sbi_utils/cache/cacheflush.h>
++#endif
++#ifdef CONFIG_ARM_PSCI_SUPPORT
+ #include <sbi_utils/psci/psci.h>
++#endif
+ 
+ #define __sbi_hsm_hart_change_state(hdata, oldstate, newstate)		\
+ ({									\
+@@ -178,6 +182,7 @@ void __noreturn sbi_hsm_hart_start_finish(struct sbi_scratch *scratch,
+ 	next_mode = scratch->next_mode;
+ 	hsm_start_ticket_release(hdata);
+ 
++#if defined(CONFIG_PLATFORM_SPACEMIT_K1X) || defined(CONFIG_PLATFORM_SPACEMIT_K1PRO)
+ 	/**
+ 	 * clean the cache : .data/bss section & local scratch & local sp
+ 	 * let the second hart can view the data
+@@ -186,6 +191,7 @@ void __noreturn sbi_hsm_hart_start_finish(struct sbi_scratch *scratch,
+ 		csi_flush_dcache_all();
+ 		csi_flush_l2_cache(0);
+ 	}
++#endif
+ 
+ 	sbi_hart_switch_mode(hartid, next_arg1, next_addr, next_mode, false);
+ }
+diff --git a/lib/sbi/sbi_scratch.c b/lib/sbi/sbi_scratch.c
+index 44917eb..5b2299c 100644
+--- a/lib/sbi/sbi_scratch.c
++++ b/lib/sbi/sbi_scratch.c
+@@ -15,6 +15,11 @@
+ #include <sbi/sbi_string.h>
+ #include <spacemit/spacemit_config.h>
+ 
++/* QEMU generic builds do not select a SpacemiT cache-line definition. */
++#ifndef CACHE_LINE_SIZE
++#define CACHE_LINE_SIZE 64
++#endif
++
+ u32 last_hartid_having_scratch = SBI_HARTMASK_MAX_BITS - 1;
+ struct sbi_scratch *hartid_to_scratch_table[SBI_HARTMASK_MAX_BITS] = { 0 };
+ 

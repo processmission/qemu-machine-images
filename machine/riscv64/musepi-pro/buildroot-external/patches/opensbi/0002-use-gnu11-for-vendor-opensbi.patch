@@ -1,0 +1,23 @@
+Subject: [PATCH] build: select GNU C11 for the pinned vendor OpenSBI
+
+The pinned SpacemiT source defines bool as a typedef. Newer GCC defaults
+to a C dialect where bool is a keyword, which makes the vendor source fail
+to compile. Select GNU C11 for this firmware build to preserve the source's
+expected language mode. This is a build compatibility fix and does not
+change SBI runtime behavior.
+
+---
+Makefile | 2 +-
+1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+--- a/Makefile
++++ b/Makefile
+@@ -336,6 +336,6 @@ GENFLAGS	+=	$(platform-genflags-y)
+ GENFLAGS	+=	$(firmware-genflags-y)
+ 
+-CFLAGS		=	-g -Wall -Werror -ffreestanding -nostdlib -fno-stack-protector -fno-strict-aliasing
++CFLAGS		=	-std=gnu11 -g -Wall -Werror -ffreestanding -nostdlib -fno-stack-protector -fno-strict-aliasing
+ ifneq ($(DEBUG),)
+ CFLAGS		+=	-O0
+ else

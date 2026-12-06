@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/* QEMU-specific overrides of the upstream MusePi Pro board description. */
+#include "k1-musepi-pro.dts"
+
+/ {
+    memory@0 {
+        device_type = "memory";
+        reg = <0 0 0 0x80000000 1 0 1 0x80000000>;
+    };
+    /delete-node/ leds;
+    /delete-node/ thermal-zones;
+};
+
+&uart0 {
+    compatible = "ns16550a";
+    clock-frequency = <1843200>;
+    /delete-property/ clocks;
+    /delete-property/ clock-names;
+    /delete-property/ resets;
+    /delete-property/ pinctrl-0;
+    /delete-property/ pinctrl-names;
+};
+&emmc { status = "disabled"; };
+&sdhci0 { status = "disabled"; };
+&pdma { status = "disabled"; };
+&eth0 { status = "disabled"; };
+&i2c2 { status = "disabled"; };
+&i2c8 { status = "disabled"; };
+&pcie1 { status = "disabled"; };
+&pcie2 { status = "disabled"; };
+&pcie1_phy { status = "disabled"; };
+&pcie2_phy { status = "disabled"; };
+&combo_phy { status = "disabled"; };
+&qspi { status = "disabled"; };
+&usbphy2 { status = "disabled"; };
+&usb_dwc3 { status = "disabled"; };
+&cpu_0 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+&cpu_1 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+&cpu_2 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+&cpu_3 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+&cpu_4 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+&cpu_5 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+&cpu_6 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+&cpu_7 {
+    riscv,isa = "rv64imafdc_zicsr_zifencei";
+    riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicsr", "zifencei";
+};
+
+&reg_pcie_vcc_3v3 { status = "disabled"; };
+&reg_vcc_4v { status = "disabled"; };
+&reg_qspi_vcc1v833 { status = "disabled"; };
+&reg_5v_vbus { status = "disabled"; };
+&reg_vcc5v_hub { status = "disabled"; };
+&syscon_rcpu { status = "disabled"; };
+&syscon_rcpu2 { status = "disabled"; };
+&syscon_apbc { status = "disabled"; };
+&syscon_apbc2 { status = "disabled"; };
+&syscon_mpmu { status = "disabled"; };
+&syscon_apmu { status = "disabled"; };
+&pll { status = "disabled"; };
+&thermal { status = "disabled"; };
+&gpio { status = "disabled"; };
+&pinctrl { status = "disabled"; };
