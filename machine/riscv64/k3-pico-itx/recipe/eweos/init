@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+#
+# Minimal init for the eweOS K3 Pico-ITX functional test.
+
+set -eu
+
+export PATH=/usr/bin:/usr/sbin:/bin:/sbin
+export PS1='k3-eweos:~# '
+
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+exec </dev/console >/dev/console 2>&1
+mount -t proc proc /proc 2>/dev/null || true
+mount -t sysfs sysfs /sys 2>/dev/null || true
+
+# shellcheck disable=SC1091
+. /etc/os-release
+
+printf 'EWEOS_K3_BOOT: name=%s id=%s build=%s\n' \
+    "${PRETTY_NAME}" "${ID}" "${BUILD_ID}"
+printf 'EWEOS_K3_BOOT: machine=%s cpus=%s\n' \
+    "$(uname -m)" "$(getconf _NPROCESSORS_ONLN)"
+printf 'EWEOS_K3_BOOT_PASS\n'
+
+exec /usr/bin/bash --noprofile --norc -i

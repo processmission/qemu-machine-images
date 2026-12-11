@@ -39,6 +39,30 @@ stored under `patches/uboot/`:
   retaining all other clock errors. Its SHA-256 is
   `3c5defc321fe4f8c94e653f2bf231869be70aeeb5c9788094df5d7cf7a924f27`.
 
+## eweOS functional-test initramfs
+
+`eweos-k3-initramfs.cpio.gz` boots an eweOS userspace for the `eweos` boot
+mode. The root filesystem is the upstream eweOS container image, plus two
+pinned packages so the functional test can query the distribution:
+
+| Input | Pin |
+| --- | --- |
+| eweOS rootfs | `ghcr.io/eweos/docker@sha256:10120b0526e03eb2ffde88dd640744eda1a1b6c45be60b41ea60a0f846014363` |
+| fastfetch | `2.72.0-1`, SHA-256 `e167b9b7adb2fa031591d72d74bbd7ea16e431d8178313ff8e6cf01d597da665` |
+| yyjson | `0.13.0-1`, SHA-256 `d073bf7f74bde55a92033da794420cc29eec946732f5906faa0af88da5623a14` |
+
+The eweOS package repository is rolling and deletes superseded package
+versions, so both packages are pinned by URL and content hash at this
+revision. Rebuilding the initramfs later requires bumping both pins together
+and recording the new hashes here.
+
+`recipe/eweos/init` is the test entrypoint; it mounts the pseudo filesystems,
+prints the `EWEOS_K3_BOOT` markers, and hands over to an interactive bash.
+The archive is created with `cpio --reproducible --format=newc` over the
+sorted file list and `gzip -n -9`, so two builds from the same pinned inputs
+produce identical bytes:
+`67fe34b2e1482b02094a7255ef543c75b95bdedd0713bf9fcf54c6e78b7cd6fe`.
+
 ## SD image layout
 
 `k3-qemu-sd.raw` is a 128 MiB raw disk with a deterministic GPT:
