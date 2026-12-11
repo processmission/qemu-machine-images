@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1.7
+
+FROM --platform=linux/riscv64 ghcr.io/eweos/docker@sha256:10120b0526e03eb2ffde88dd640744eda1a1b6c45be60b41ea60a0f846014363 AS eweos
+
+FROM --platform=linux/amd64 ubuntu@sha256:4fbb8e6a8395de5a7550b33509421a2bafbc0aab6c06ba2cef9ebffbc7092d90 AS builder
+
+ARG FASTFETCH_URL=https://os-repo-auto.ewe.moe/eweos/main/os/riscv64/fastfetch-2.72.0-1-riscv64.pkg.tar.zst
+ARG FASTFETCH_SHA256=e167b9b7adb2fa031591d72d74bbd7ea16e431d8178313ff8e6cf01d597da665
+ARG YYJSON_URL=https://os-repo-auto.ewe.moe/eweos/main/os/riscv64/yyjson-0.13.0-1-riscv64.pkg.tar.zst
+ARG YYJSON_SHA256=d073bf7f74bde55a92033da794420cc29eec946732f5906faa0af88da5623a14
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV LC_ALL=C
+ENV TZ=UTC
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        cpio \
+        curl \
+        gzip \
+        tar \
+        zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=eweos / /rootfs
+COPY machine/riscv64/k3-pico-itx/recipe/eweos/ /recipe/eweos/
+
+RUN --mount=type=cache,target=/work/dl,sharing=locked \
+    mkdir -p /dist /work \
+    && FASTFETCH_URL="${FASTFETCH_URL}" \
+        FASTFETCH_SHA256="${FASTFETCH_SHA256}" \
+        YYJSON_URL="${YYJSON_URL}" \
+        YYJSON_SHA256="${YYJSON_SHA256}" \
+        /recipe/eweos/build-initramfs.sh
+
+FROM scratch AS export
+
+COPY --from=builder /dist/ /images/

@@ -7,11 +7,11 @@ variable "CACHE_SCOPE" {
 }
 
 variable "BUILD_REVISION" {
-  default = "1"
+  default = "2"
 }
 
 group "release-components" {
-  targets = ["sdk"]
+  targets = ["sdk", "eweos"]
 }
 
 target "sdk" {
@@ -29,5 +29,23 @@ target "sdk" {
 
   cache-to = [
     "type=gha,mode=max,scope=${CACHE_SCOPE}-sdk",
+  ]
+}
+
+target "eweos" {
+  context    = "."
+  dockerfile = "machine/riscv64/k3-pico-itx/Dockerfile.eweos"
+  target     = "export"
+
+  output = [
+    "type=local,dest=${OUTPUT_DIR}/eweos",
+  ]
+
+  cache-from = [
+    "type=gha,scope=${CACHE_SCOPE}-eweos",
+  ]
+
+  cache-to = [
+    "type=gha,mode=max,scope=${CACHE_SCOPE}-eweos",
   ]
 }
