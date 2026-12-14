@@ -1,0 +1,20 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * The QEMU stm32g474 machine wires no HSE clock source, while the ARDEP board
+ * devicetree feeds the PLL from the 16 MHz HSE.  Run the PLL from the fixed
+ * 16 MHz HSI instead; HSI16 and the board HSE are the same frequency, so the
+ * PLL divider and multiplier in clock.dtsi stay untouched.
+ */
+
+&clk_hse {
+	status = "disabled";
+};
+
+&pll {
+	clocks = <&clk_hsi>;
+};
