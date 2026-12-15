@@ -1,0 +1,113 @@
+# syntax=docker/dockerfile:1.7
+
+FROM --platform=linux/amd64 ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS builder
+
+ARG ARDEP_COMMIT=266e0aa36e10b211ed83aa11ab410ac1f5de233e
+ARG JOBS=8
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get -o Acquire::Retries=3 update \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+        bc \
+        bison \
+        build-essential \
+        ca-certificates \
+        cmake \
+        device-tree-compiler \
+        file \
+        flex \
+        gperf \
+        git \
+        libelf-dev \
+        libssl-dev \
+        ninja-build \
+        python3 \
+        python3-pip \
+        python3-setuptools \
+        python3-venv \
+        wget \
+        xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV LC_ALL=C
+ENV TZ=UTC
+
+RUN python3 -m venv /opt/west-venv \
+    && /opt/west-venv/bin/pip install --no-cache-dir west
+
+# Zephyr SDK 1.0.1: the minimal SDK, the ARM GNU toolchain the application
+# needs, and the x86_64 toolchain Zephyr compiles its host tools with.
+ARG ZEPHYR_SDK_MINIMAL_SHA256=ca9bc0ff66fafca1dac9d592a36d953cf16d096a9d09b1c0357f021cf9f6a7eb
+ARG ARM_TOOLCHAIN_SHA256=21b85981cb5a1818d9bc53d82af80f208946ec038b982ff1907287572ed3a634
+ARG HOST_TOOLCHAIN_SHA256=960fd8d8690ce130b141736e494a7bae7da1f96956f8da405de66429670b62e9
+RUN set -eux; \
+    wget -q -O /tmp/zephyr-sdk.tar.xz \
+        https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v1.0.1/zephyr-sdk-1.0.1_linux-x86_64_minimal.tar.xz; \
+    echo "${ZEPHYR_SDK_MINIMAL_SHA256}  /tmp/zephyr-sdk.tar.xz" | sha256sum -c -; \
+    mkdir -p /opt/zephyr-sdk-1.0.1 /opt/zephyr-sdk-1.0.1/gnu; \
+    tar -xJf /tmp/zephyr-sdk.tar.xz -C /opt/zephyr-sdk-1.0.1 --strip-components=1; \
+    wget -q -O /tmp/toolchain-arm.tar.xz \
+        https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v1.0.1/toolchain_gnu_linux-x86_64_arm-zephyr-eabi.tar.xz; \
+    echo "${ARM_TOOLCHAIN_SHA256}  /tmp/toolchain-arm.tar.xz" | sha256sum -c -; \
+    wget -q -O /tmp/toolchain-host.tar.xz \
+        https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v1.0.1/toolchain_gnu_linux-x86_64_x86_64-zephyr-elf.tar.xz; \
+    echo "${HOST_TOOLCHAIN_SHA256}  /tmp/toolchain-host.tar.xz" | sha256sum -c -; \
+    tar -xJf /tmp/toolchain-arm.tar.xz -C /opt/zephyr-sdk-1.0.1/gnu; \
+    tar -xJf /tmp/toolchain-host.tar.xz -C /opt/zephyr-sdk-1.0.1/gnu; \
+    rm -f /tmp/zephyr-sdk.tar.xz /tmp/toolchain-arm.tar.xz /tmp/toolchain-host.tar.xz
+
+ENV PATH=/opt/west-venv/bin:/opt/zephyr-sdk-1.0.1/arm-zephyr-eabi/bin:${PATH}
+ENV ZEPHYR_SDK_INSTALL_DIR=/opt/zephyr-sdk-1.0.1
+ENV ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+
+# A GitHub transfer that stalls keeps its socket open forever, so give up after
+# a minute of near-zero progress and retry. The workspace is a cache mount so a
+# retry resumes the repositories that already landed instead of fetching the
+# whole Zephyr tree again; in CI the mount starts empty and this one step does
+# the clone, the module install and the three builds.
+COPY machine/arm/stm32g474/recipe/ /recipe/
+
+RUN git config --global http.version HTTP/1.1 \
+    && git config --global http.postBuffer 524288000 \
+    && git config --global http.lowSpeedLimit 1000 \
+    && git config --global http.lowSpeedTime 60
+
+WORKDIR /work
+
+RUN --mount=type=cache,target=/work/ardep-ws,uid=0,gid=0 \
+    set -eux; \
+    cd /work/ardep-ws; \
+    if [ ! -d ardep/.git ]; then \
+        for attempt in 1 2 3 4 5 6 7 8; do \
+            rm -rf ardep; \
+            if git init -q ardep \
+                && git -C ardep remote add origin https://github.com/mercedes-benz/ardep.git \
+                && git -C ardep fetch --depth=1 origin "${ARDEP_COMMIT}" \
+                && git -C ardep checkout -q --detach FETCH_HEAD; then \
+                break; \
+            fi; \
+            echo "ARDEP fetch attempt ${attempt} failed; retrying" >&2; \
+            sleep 15; \
+        done; \
+    fi; \
+    test -d ardep/.git; \
+    if [ ! -d .west ]; then west init -l ardep; fi; \
+    updated=0; \
+    for attempt in 1 2 3 4 5 6 7 8; do \
+        if west update --narrow; then \
+            updated=1; \
+            break; \
+        fi; \
+        echo "west update attempt ${attempt} failed; retrying" >&2; \
+        sleep 15; \
+    done; \
+    test "${updated}" = 1; \
+    /opt/west-venv/bin/pip install --no-cache-dir \
+        -r zephyr/scripts/requirements-base.txt \
+        -r bootloader/mcuboot/scripts/requirements.txt; \
+    mkdir -p /dist; \
+    JOBS="${JOBS}" /recipe/build-firmware.sh /work/ardep-ws /dist
+
+FROM scratch AS export
+
+COPY --from=builder /dist/images/ /images/
