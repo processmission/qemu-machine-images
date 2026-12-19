@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: MIT
+
+menu "ROCK 5B+ RKNPU QEMU packages"
+
+source "$BR2_EXTERNAL_ROCK5B_RKNPU_QEMU_PATH/package/rknn-runtime/Config.in"
+source "$BR2_EXTERNAL_ROCK5B_RKNPU_QEMU_PATH/package/rknpu-yolov8-demo/Config.in"
+
+endmenu

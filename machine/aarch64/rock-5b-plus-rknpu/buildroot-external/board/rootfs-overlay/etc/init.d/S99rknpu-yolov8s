@@ -1,0 +1,11 @@
+#!/bin/sh
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export LD_LIBRARY_PATH=/opt/yolov8s/lib
+export RKNN_MIN_TIMEOUT_MS=600000
+
+echo "RK3588-RKNPU-YOLOV8S-TEST starting"
+cd /opt/yolov8s || exit 1
+./rknn_yolov8_image model/yolov8.rknn validation/tennis-ball-close.jpg model/coco_80_labels_list.txt
+rc=$?
+echo "RK3588-RKNPU-YOLOV8S-TEST exit=$rc"

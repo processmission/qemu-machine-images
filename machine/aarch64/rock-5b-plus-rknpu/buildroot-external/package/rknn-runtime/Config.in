@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: MIT
+
+config BR2_PACKAGE_RKNN_RUNTIME
+	bool "rknn runtime"
+	help
+	  Rockchip RKNN runtime library and API header for RK3588.

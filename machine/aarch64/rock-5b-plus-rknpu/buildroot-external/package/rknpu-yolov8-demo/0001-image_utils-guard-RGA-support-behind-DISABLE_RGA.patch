@@ -1,0 +1,47 @@
+--- a/utils/image_utils.c
++++ b/utils/image_utils.c
+@@ -4,8 +4,10 @@
+ #include <math.h>
+ #include <sys/time.h>
+ 
++#ifndef DISABLE_RGA
+ #include "im2d.h"
+ #include "drmrga.h"
++#endif
+ 
+ #define STB_IMAGE_IMPLEMENTATION
+ #define STBI_NO_THREAD_LOCALS
+@@ -458,6 +460,7 @@
+     return 0;
+ }
+ 
++#ifndef DISABLE_RGA
+ static int get_rga_fmt(image_format_t fmt) {
+     switch (fmt)
+     {
+@@ -474,6 +477,8 @@
+     }
+ }
+ 
++#endif
++
+ int get_image_size(image_buffer_t* image)
+ {
+     if (image == NULL) {
+@@ -495,6 +500,7 @@
+     }
+ }
+ 
++#ifndef DISABLE_RGA
+ static int convert_image_rga(image_buffer_t* src_img, image_buffer_t* dst_img, image_rect_t* src_box, image_rect_t* dst_box, char color)
+ {
+     int ret = 0;
+@@ -670,6 +676,8 @@
+     return ret;
+ }
+ 
++#endif
++
+ int convert_image(image_buffer_t* src_img, image_buffer_t* dst_img, image_rect_t* src_box, image_rect_t* dst_box, char color)
+ {
+     int ret;
