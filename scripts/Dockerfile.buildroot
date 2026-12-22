@@ -35,9 +35,11 @@ RUN --mount=type=bind,source=.,target=/context \
     /context/scripts/configure-buildroot.sh \
         /workspace/buildroot /workspace/output /context
 
+ARG BUILDROOT_WGET
 RUN --mount=type=cache,target=/home/br-user/.buildroot-dl,uid=1000,gid=1000,sharing=locked \
     make -C buildroot \
         O=/workspace/output \
+        ${BUILDROOT_WGET:+"BR2_WGET=$BUILDROOT_WGET"} \
         BR2_DL_DIR=/home/br-user/.buildroot-dl && \
     rm -rf \
         /workspace/output/build \

@@ -7,7 +7,7 @@ variable "CACHE_SCOPE" {
 }
 
 variable "BUILD_REVISION" {
-  default = "2"
+  default = "3"
 }
 
 group "release-components" {
@@ -37,6 +37,7 @@ target "buildroot" {
 
   args = {
     BUILDROOT_DEFCONFIG = "microchip_mpfs_icicle_defconfig"
+    BUILDROOT_WGET      = "wget -nd -t 10 --connect-timeout=10 --retry-on-http-error=429,502,503,504"
   }
 
   output = [
