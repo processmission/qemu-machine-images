@@ -7,7 +7,7 @@ variable "CACHE_SCOPE" {
 }
 
 variable "BUILD_REVISION" {
-  default = "3"
+  default = "4"
 }
 
 group "release-components" {
@@ -36,8 +36,9 @@ target "buildroot" {
   inherits = ["_buildroot"]
 
   args = {
-    BUILDROOT_DEFCONFIG = "microchip_mpfs_icicle_defconfig"
-    BUILDROOT_WGET      = "wget -nd -t 10 --connect-timeout=10 --retry-on-http-error=429,502,503,504"
+    BUILDROOT_DEFCONFIG        = "microchip_mpfs_icicle_defconfig"
+    BUILDROOT_EXTERNAL_PATHS   = "machine/riscv64/microchip-icicle-kit/buildroot-external"
+    BUILDROOT_CONFIG_FRAGMENTS = "configs/icicle.config"
   }
 
   output = [
