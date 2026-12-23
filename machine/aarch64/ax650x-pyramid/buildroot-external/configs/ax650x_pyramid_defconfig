@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: MIT
+
+# The QEMU machine model exposes eight Cortex-A55 cores and an eMMC
+BR2_aarch64=y
+BR2_cortex_a55=y
+BR2_TOOLCHAIN_BUILDROOT_MUSL=y
+# The toolchain headers must match the 5.15 kernel built for the machine
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_5_15=y
+# Keep the peak memory of the parallel kernel build in check
+BR2_JLEVEL=8
+BR2_REPRODUCIBLE=y
+BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_AX650X_PYRAMID_QEMU_PATH)/patches"
+BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
+
+BR2_TARGET_GENERIC_HOSTNAME="localhost"
+BR2_TARGET_GENERIC_ISSUE="AX650X Pyramid"
+BR2_TARGET_GENERIC_GETTY_PORT="ttyS0"
+BR2_SYSTEM_DHCP=""
+
+# Vanilla 5.15.73 plus the public Axera BSP patch set, which adds the AX650X
+# clock, SDHCI, DWMAC, pin control and thermal drivers used by the machine
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.15.73.tar.gz"
+BR2_LINUX_KERNEL_PATCH="https://raw.githubusercontent.com/dianjixz/module_650_linux/31658f267782bb26cffab7ac499c9b4e9b825315/patches/0001-linux-5.15.73-axera.patch https://raw.githubusercontent.com/dianjixz/module_650_linux/31658f267782bb26cffab7ac499c9b4e9b825315/patches/0002-linux-5.15.73-osal.patch https://raw.githubusercontent.com/dianjixz/module_650_linux/31658f267782bb26cffab7ac499c9b4e9b825315/patches/0006-linux-5.15.73-axera_thermal.patch"
+BR2_LINUX_KERNEL_DEFCONFIG="axera_AX650A_emmc"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_AX650X_PYRAMID_QEMU_PATH)/board/linux.fragment"
+BR2_LINUX_KERNEL_IMAGE=y
+# BR2_LINUX_KERNEL_INSTALL_TARGET is not set
+
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_SIZE="256M"
+# BR2_TARGET_ROOTFS_TAR is not set
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_AX650X_PYRAMID_QEMU_PATH)/board/post-build.sh"
+BR2_ROOTFS_POST_IMAGE_SCRIPT="$(BR2_EXTERNAL_AX650X_PYRAMID_QEMU_PATH)/board/post-image.sh"
+BR2_PACKAGE_HOST_GENIMAGE=y
