@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: MIT
+
+config BR2_PACKAGE_RKNPU_YOLOV8_DEMO
+	bool "rknpu yolov8 demo"
+	depends on BR2_PACKAGE_RKNN_RUNTIME
+	depends on BR2_PACKAGE_JPEG_TURBO
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	help
+	  Rockchip RKNN Model Zoo YOLOv8 image detection demo.
