@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1.7
+
+FROM debian:bookworm-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        device-tree-compiler e2fsprogs gdisk gzip xz-utils && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+COPY --from=kernel /images/linux.deb /workspace/linux.deb
+COPY --from=boot /images/uboot.deb /workspace/uboot.deb
+RUN dpkg-deb --extract linux.deb linux && \
+    dpkg-deb --extract uboot.deb uboot
+
+COPY --from=rootfs /images/rootfs.cpio.gz /workspace/output/images/rootfs.cpio.gz
+COPY adapt-dtb.sh assemble.sh ./
+RUN ./assemble.sh
+
+FROM scratch AS export
+COPY --from=builder /workspace/output/images /images
