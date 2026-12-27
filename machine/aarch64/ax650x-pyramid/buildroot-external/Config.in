@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: MIT
+
+# This tree uses the upstream Buildroot packages and only adds the AX650X
+# kernel sources, board files and image layout.

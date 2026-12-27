@@ -1,0 +1,3 @@
+# The machine model generates the device tree, so the vendor board DTS files
+# are never built and debug information is not needed in a release image
+# CONFIG_DEBUG_INFO is not set
